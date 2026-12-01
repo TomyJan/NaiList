@@ -236,9 +236,14 @@ test("单列、隐藏关键词搜索、移动端和复制", async ({ page, conte
     footer.getByRole("link", { name: "GitHub", exact: true }),
   ).toHaveCount(0);
   const versionLink = footer.locator(".footer-version").getByRole("link");
+  const buildCommit = await page
+    .locator('meta[name="nailist-commit"]')
+    .getAttribute("content");
   await expect(versionLink).toHaveAttribute(
     "href",
-    "https://github.com/TomyJan/NaiList",
+    buildCommit
+      ? `https://github.com/TomyJan/NaiList/commit/${buildCommit}`
+      : "https://github.com/TomyJan/NaiList",
   );
   await expect(footer).toContainText("反馈支持联系 请搜索加入 兰理工 群");
   await expect(page.locator(".page-heading")).toContainText(
@@ -255,11 +260,13 @@ test("单列、隐藏关键词搜索、移动端和复制", async ({ page, conte
   expect(
     await page.evaluate(() => getComputedStyle(document.body).fontFamily),
   ).toContain("MiSans");
-  await expect(
-    page.locator(
-      'link[href="https://cdn.amoe.cc/web-static/public/font/misans/misans.css"]',
-    ),
-  ).toHaveCount(1);
+  for (const weight of ["400", "500", "600", "650", "700"]) {
+    await expect(
+      page.locator(
+        `link[href="https://cdn.amoe.cc/web-static/public/font/misans/misans/${weight}.css"]`,
+      ),
+    ).toHaveCount(1);
+  }
   await expect(
     page.locator("header").getByRole("link", { name: "首页", exact: true }),
   ).toHaveCount(0);

@@ -1,11 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { ChevronDown, LogOut, Settings, ShieldCheck } from "lucide-react";
 import { api, writeOptions } from "./api";
 import { clearAccountDrafts } from "./group-drafts";
 import { Directory } from "./Directory";
 import type { ListKind } from "./ListTabs";
 import { AccountBindings, LoginDialog } from "./Account";
-import { Admin } from "./Admin";
 import { Notifications, notify } from "./notifications";
 import { TRAFFIC_ENABLED } from "./runtime";
 import { FooterMeta } from "./FooterMeta";
@@ -15,6 +14,10 @@ import { AudioButton } from "./AudioButton";
 import type { User, LoginProvider } from "./types";
 import { CookieNotice, LegalPage } from "./Legal";
 import { ScrollNavigation } from "./ScrollNavigation";
+
+const Admin = lazy(() =>
+  import("./Admin").then(({ Admin }) => ({ default: Admin })),
+);
 
 export default function App() {
   const [path, setPath] = useState(location.pathname);
@@ -165,13 +168,16 @@ export default function App() {
               navigate("/");
             }}
           >
-            <img
-              className="brand-mark"
-              src="/nailong.png"
-              alt=""
-              width="38"
-              height="38"
-            />
+            <picture>
+              <source srcSet="/nailong-64.webp" type="image/webp" />
+              <img
+                className="brand-mark"
+                src="/nailong.png"
+                alt=""
+                width="38"
+                height="38"
+              />
+            </picture>
             <span>NaiList</span>
           </a>
           <div className="nav-right">
@@ -275,24 +281,26 @@ export default function App() {
         {legalPage ? (
           <LegalPage page={legalPage} />
         ) : adminPage ? (
-          <Admin
-            key={`${path}:${user?.id ?? "guest"}`}
-            page={
-              path === "/admin/users"
-                ? "users"
-                : path === "/admin/groups"
-                  ? "groups"
-                  : path === "/admin/sites"
-                    ? "sites"
-                    : "overview"
-            }
-            user={user}
-            authLoaded={authLoaded}
-            providers={providers}
-            navigate={navigate}
-            onLogin={() => setLoginDialog(true)}
-            onSessionExpired={sessionExpired}
-          />
+          <Suspense fallback={<div className="empty">加载管理页面中</div>}>
+            <Admin
+              key={`${path}:${user?.id ?? "guest"}`}
+              page={
+                path === "/admin/users"
+                  ? "users"
+                  : path === "/admin/groups"
+                    ? "groups"
+                    : path === "/admin/sites"
+                      ? "sites"
+                      : "overview"
+              }
+              user={user}
+              authLoaded={authLoaded}
+              providers={providers}
+              navigate={navigate}
+              onLogin={() => setLoginDialog(true)}
+              onSessionExpired={sessionExpired}
+            />
+          </Suspense>
         ) : (
           <>
             {manage && user && (

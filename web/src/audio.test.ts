@@ -47,12 +47,14 @@ beforeEach(() => {
   vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
 });
 afterEach(() => {
+  vi.useRealTimers();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
 
 describe("奶龙音频", () => {
-  it("预加载全部音频但不自动播放，点击随机播放且音量为 36%", async () => {
+  it("先加载索引并允许立即播放，空闲后缓存音频且音量为 36%", async () => {
+    vi.useFakeTimers();
     fetchMock
       .mockResolvedValueOnce(indexResponse())
       .mockImplementation(async () => audioResponse());
@@ -60,11 +62,21 @@ describe("奶龙音频", () => {
     const error = vi.fn();
     const player = new NailongAudioPlayer(ready, error);
     await player.load();
-    expect(fetchMock).toHaveBeenCalledTimes(4);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(fetchMock.mock.calls[0][0]).toBe(AUDIO_INDEX_URL);
     expect(ready).toHaveBeenCalledOnce();
     expect(audio.play).not.toHaveBeenCalled();
     vi.spyOn(Math, "random").mockReturnValue(0);
+    player.play();
+    expect(audio.src).toBe(urls[0]);
+    await vi.advanceTimersByTimeAsync(2000);
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(4));
+    expect(
+      fetchMock.mock.calls
+        .slice(1)
+        .every(([, init]) => init?.priority === "low"),
+    ).toBe(true);
+    expect(URL.createObjectURL).toHaveBeenCalledTimes(3);
     player.play();
     const first = audio.src;
     vi.mocked(Math.random).mockReturnValue(0.99);
@@ -73,14 +85,15 @@ describe("奶龙音频", () => {
     expect(audio.src).toMatch(/^blob:/);
     expect(audio.volume).toBe(0.36);
     expect(audio.currentTime).toBe(0);
-    expect(audio.pause).toHaveBeenCalledTimes(2);
-    expect(audio.play).toHaveBeenCalledTimes(2);
+    expect(audio.pause).toHaveBeenCalledTimes(3);
+    expect(audio.play).toHaveBeenCalledTimes(3);
     expect(error).not.toHaveBeenCalled();
     player.dispose();
     expect(URL.revokeObjectURL).toHaveBeenCalledTimes(3);
   });
 
   it("最多同时下载两段，未缓存也可在点击时播放原地址", async () => {
+    vi.useFakeTimers();
     const downloads: Array<() => void> = [];
     fetchMock
       .mockResolvedValueOnce(indexResponse())
@@ -91,8 +104,10 @@ describe("奶龙音频", () => {
           ),
       );
     const player = new NailongAudioPlayer();
-    const loading = player.load();
-    await vi.waitFor(() => expect(downloads).toHaveLength(2));
+    await player.load();
+    expect(downloads).toHaveLength(0);
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(downloads).toHaveLength(2);
     vi.spyOn(Math, "random").mockReturnValue(0.99);
     player.play();
     expect(audio.src).toBe(urls[2]);
@@ -100,7 +115,6 @@ describe("奶龙音频", () => {
     await vi.waitFor(() => expect(downloads).toHaveLength(3));
     downloads[1]();
     downloads[2]();
-    await loading;
     player.dispose();
   });
 
@@ -123,6 +137,7 @@ describe("奶龙音频", () => {
   });
 
   it("过滤错误地址、去重，单段下载和播放失败不影响后续点击", async () => {
+    vi.useFakeTimers();
     fetchMock
       .mockResolvedValueOnce(
         indexResponse([
@@ -140,6 +155,9 @@ describe("奶龙音频", () => {
     const error = vi.fn();
     const player = new NailongAudioPlayer(undefined, error);
     await expect(player.load()).resolves.toBeUndefined();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
     expect(fetchMock).toHaveBeenCalledTimes(3);
     player.play();
     player.play();
@@ -157,6 +175,7 @@ describe("奶龙音频", () => {
     const error = vi.fn();
     const player = new NailongAudioPlayer(undefined, error);
     await player.load();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
     let rejectPrevious!: (reason: Error) => void;
     let rejectCurrent!: (reason: Error) => void;
     audio.play
@@ -183,9 +202,11 @@ describe("奶龙音频", () => {
       "奶龙音频播放失败，请稍后重试",
     );
     player.dispose();
+    player.dispose();
   });
 
   it("卸载中止请求，迟到响应不创建 Blob 或启用按钮", async () => {
+    vi.useFakeTimers();
     let complete!: (response: Response) => void;
     fetchMock
       .mockResolvedValueOnce(indexResponse([urls[0]]))
@@ -197,13 +218,15 @@ describe("奶龙音频", () => {
       );
     const player = new NailongAudioPlayer();
     const loading = player.load();
-    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+    await loading;
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
     player.dispose();
     expect((fetchMock.mock.calls[1][1]?.signal as AbortSignal).aborted).toBe(
       true,
     );
     complete(audioResponse());
-    await loading;
     expect(URL.createObjectURL).not.toHaveBeenCalled();
     player.play();
     expect(audio.play).not.toHaveBeenCalled();

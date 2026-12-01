@@ -12,9 +12,13 @@ export function AudioButton() {
       (message) => notify.error(message),
     );
     player.current = instance;
+    const loadAfterFonts = () =>
+      void (document.fonts?.ready ?? Promise.resolve()).then(() =>
+        instance.load(),
+      );
     const idle =
-      window.requestIdleCallback?.(() => void instance.load()) ??
-      window.setTimeout(() => void instance.load(), 0);
+      window.requestIdleCallback?.(loadAfterFonts) ??
+      window.setTimeout(loadAfterFonts, 0);
     return () => {
       window.cancelIdleCallback?.(idle as number);
       window.clearTimeout(idle as number);

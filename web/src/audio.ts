@@ -22,6 +22,7 @@ export class NailongAudioPlayer {
   private disposed = false;
   private loaded = false;
   private playback = 0;
+  private preloadTimer: ReturnType<typeof setTimeout> | undefined;
 
   constructor(
     private readonly onReady?: () => void,
@@ -52,7 +53,7 @@ export class NailongAudioPlayer {
       }
       this.loaded = true;
       this.onReady?.();
-      await this.preload();
+      this.schedulePreload();
     } catch {
       if (!this.disposed) this.report("奶龙音频加载失败，请稍后重试");
     } finally {
@@ -62,6 +63,14 @@ export class NailongAudioPlayer {
 
   private report(message: string) {
     if (!this.disposed) this.onError?.(message);
+  }
+
+  private schedulePreload() {
+    // Let the initial page render before downloading the audio collection.
+    this.preloadTimer = setTimeout(() => {
+      this.preloadTimer = undefined;
+      if (!this.disposed) void this.preload();
+    }, 2000);
   }
 
   private async preload() {
@@ -74,7 +83,10 @@ export class NailongAudioPlayer {
         const controller = new AbortController();
         this.controllers.add(controller);
         try {
-          const response = await fetch(url, { signal: controller.signal });
+          const response = await fetch(url, {
+            signal: controller.signal,
+            priority: "low",
+          });
           if (response.ok && !this.disposed)
             this.cached.set(url, URL.createObjectURL(await response.blob()));
         } catch {
@@ -107,6 +119,10 @@ export class NailongAudioPlayer {
   dispose() {
     if (this.disposed) return;
     this.disposed = true;
+    if (this.preloadTimer !== undefined) {
+      clearTimeout(this.preloadTimer);
+      this.preloadTimer = undefined;
+    }
     for (const controller of this.controllers) controller.abort();
     this.controllers.clear();
     this.audio.pause();

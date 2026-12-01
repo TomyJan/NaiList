@@ -58,6 +58,7 @@ body {
 }
 .footer a {
   color: #8a6500;
+  text-decoration: underline;
 }
 .footer a:hover {
   text-decoration: underline;
@@ -263,6 +264,10 @@ p {
   flex-shrink: 0;
   object-fit: contain;
 }
+.brand picture {
+  display: block;
+  flex-shrink: 0;
+}
 .nav-right {
   display: flex;
   align-items: center;
@@ -372,7 +377,11 @@ html[data-page="home"] body::before {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: url("/naiwa.png") center / min(36vmin, 320px) auto no-repeat;
+  background: image-set(
+      url("/naiwa.webp") type("image/webp"),
+      url("/naiwa.png") type("image/png")
+    )
+    center / min(36vmin, 320px) auto no-repeat;
   opacity: 0.5;
 }
 .page-heading {

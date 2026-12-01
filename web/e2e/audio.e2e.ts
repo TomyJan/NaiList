@@ -1,6 +1,7 @@
 import {
   test,
   expect,
+  AUDIO_BASE_URL,
   AUDIO_INDEX_URL,
   AUDIO_CORS,
   AUDIO_URLS,
@@ -110,6 +111,32 @@ test("慢索引不阻塞页面，真实媒体随机播放且连续点击不叠�
     )
     .toContain(playback.src);
   await expect(page.getByRole("alert")).toHaveCount(0);
+});
+
+test("音频预载等待首屏和字体就绪后再开始", async ({ page }) => {
+  await page.goto("/");
+  await expect(
+    page.getByRole("button", { name: "播放奶龙音频" }),
+  ).toBeEnabled();
+  await expect
+    .poll(() =>
+      page.evaluate((prefix) => {
+        const navigation = performance.getEntriesByType(
+          "navigation",
+        )[0] as PerformanceNavigationTiming;
+        const audio = performance
+          .getEntriesByType("resource")
+          .filter(
+            (entry) =>
+              entry.name.startsWith(prefix) &&
+              /\.(?:mp3|ogg|wav|m4a)(?:$|\?)/i.test(entry.name),
+          );
+        return audio.some(
+          (entry) => entry.startTime >= navigation.loadEventEnd,
+        );
+      }, AUDIO_BASE_URL),
+    )
+    .toBe(true);
 });
 
 test("索引失败使用 Toast，列表仍可用", async ({ page }) => {
