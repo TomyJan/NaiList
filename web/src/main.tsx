@@ -5,10 +5,12 @@ import "./styles.css";
 import "./motion.css";
 import { SITE_VERSION } from "./runtime";
 document.documentElement.dataset.version = SITE_VERSION;
-for (const font of document.querySelectorAll<HTMLLinkElement>(
-  "link[data-nailist-font]",
-))
-  font.media = "all";
+requestAnimationFrame(() => {
+  for (const font of document.querySelectorAll<HTMLLinkElement>(
+    "link[data-nailist-font]",
+  ))
+    font.media = "all";
+});
 createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <App />
