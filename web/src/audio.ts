@@ -39,6 +39,7 @@ export class NailongAudioPlayer {
     try {
       const response = await fetch(AUDIO_INDEX_URL, {
         signal: controller.signal,
+        priority: "low",
       });
       if (!response.ok) {
         this.report("奶龙音频加载失败，请稍后重试");
@@ -70,7 +71,7 @@ export class NailongAudioPlayer {
     this.preloadTimer = setTimeout(() => {
       this.preloadTimer = undefined;
       if (!this.disposed) void this.preload();
-    }, 2000);
+    }, 5000);
   }
 
   private async preload() {

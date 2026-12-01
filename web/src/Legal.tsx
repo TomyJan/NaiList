@@ -1,5 +1,5 @@
 import { Cookie } from "lucide-react";
-import { useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   COOKIE_NOTICE_KEY,
   POLICY_VERSION,
@@ -86,6 +86,12 @@ function CookieNoticeContent({ onConfirm }: { onConfirm: () => void }) {
 
 export function CookieNotice() {
   const [confirmed, setConfirmed] = useAcknowledgement(COOKIE_NOTICE_KEY);
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setReady(true), 500);
+    return () => window.clearTimeout(timer);
+  }, []);
+  if (!ready) return null;
   return (
     <Presence visible={!confirmed}>
       {!confirmed && (

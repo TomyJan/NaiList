@@ -64,12 +64,18 @@ describe("奶龙音频", () => {
     await player.load();
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(fetchMock.mock.calls[0][0]).toBe(AUDIO_INDEX_URL);
+    expect(
+      (fetchMock.mock.calls[0][1]?.priority as RequestPriority | undefined) ??
+        "auto",
+    ).toBe("low");
     expect(ready).toHaveBeenCalledOnce();
     expect(audio.play).not.toHaveBeenCalled();
     vi.spyOn(Math, "random").mockReturnValue(0);
     player.play();
     expect(audio.src).toBe(urls[0]);
     await vi.advanceTimersByTimeAsync(2000);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(3000);
     await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(4));
     expect(
       fetchMock.mock.calls
@@ -107,6 +113,8 @@ describe("奶龙音频", () => {
     await player.load();
     expect(downloads).toHaveLength(0);
     await vi.advanceTimersByTimeAsync(2000);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(3000);
     expect(downloads).toHaveLength(2);
     vi.spyOn(Math, "random").mockReturnValue(0.99);
     player.play();
@@ -157,6 +165,8 @@ describe("奶龙音频", () => {
     await expect(player.load()).resolves.toBeUndefined();
     expect(fetchMock).toHaveBeenCalledTimes(1);
     await vi.advanceTimersByTimeAsync(2000);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(3000);
     expect(fetchMock).toHaveBeenCalledTimes(3);
     expect(fetchMock).toHaveBeenCalledTimes(3);
     player.play();
@@ -221,6 +231,8 @@ describe("奶龙音频", () => {
     await loading;
     expect(fetchMock).toHaveBeenCalledTimes(1);
     await vi.advanceTimersByTimeAsync(2000);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(3000);
     expect(fetchMock).toHaveBeenCalledTimes(2);
     player.dispose();
     expect((fetchMock.mock.calls[1][1]?.signal as AbortSignal).aborted).toBe(

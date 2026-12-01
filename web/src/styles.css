@@ -581,7 +581,7 @@ h1 {
   background: #faf4df;
   color: #6d5b2b;
   font-size: inherit;
-  font-weight: 500;
+  font-weight: 600;
 }
 .recommended-keyword:hover {
   background: #f3e8c6;
@@ -679,7 +679,7 @@ h1 {
 }
 .group-row h2 {
   font-size: 16px;
-  font-weight: 650;
+  font-weight: 700;
   line-height: 1.5;
   overflow-wrap: anywhere;
 }

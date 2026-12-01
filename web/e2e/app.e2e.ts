@@ -260,13 +260,14 @@ test("单列、隐藏关键词搜索、移动端和复制", async ({ page, conte
   expect(
     await page.evaluate(() => getComputedStyle(document.body).fontFamily),
   ).toContain("MiSans");
-  for (const weight of ["400", "500", "600", "650", "700"]) {
+  for (const weight of ["400", "600", "700"]) {
     await expect(
       page.locator(
         `link[href="https://cdn.amoe.cc/web-static/public/font/misans/misans/${weight}.css"]`,
       ),
     ).toHaveCount(1);
   }
+  await expect(page.locator("link[data-nailist-font]")).toHaveCount(3);
   await expect(
     page.locator("header").getByRole("link", { name: "首页", exact: true }),
   ).toHaveCount(0);
