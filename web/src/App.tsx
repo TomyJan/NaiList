@@ -76,6 +76,26 @@ export default function App() {
             ? "奶群列表"
             : "奶站列表";
     document.title = `${title} - NaiList`;
+    const indexable = !manage && !adminPage;
+    const robots = document.querySelector<HTMLMetaElement>(
+      'meta[name="robots"]',
+    );
+    if (robots)
+      robots.content = indexable ? "index, follow" : "noindex, nofollow";
+    const baseURL = document.querySelector<HTMLMetaElement>(
+      'meta[name="nailist-base-url"]',
+    )?.content;
+    if (!baseURL) return;
+    let canonical = document.querySelector<HTMLLinkElement>(
+      'link[rel="canonical"]',
+    );
+    if (!indexable) {
+      canonical?.remove();
+      return;
+    }
+    canonical ??= document.head.appendChild(document.createElement("link"));
+    canonical.rel = "canonical";
+    canonical.href = new URL(path === "/index.html" ? "/" : path, baseURL).href;
   }, [path, kind, manage, adminPage, legalPage]);
   // 供 CSS 区分页面：主页显示奶蛙背景，管理页不显示。
   useEffect(() => {

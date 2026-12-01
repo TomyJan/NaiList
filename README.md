@@ -82,6 +82,14 @@ location / {
 
 缓存只属于当前进程；多实例或直接改库不会跨进程失效，需重启相关实例重新加载。CDN 缓存独立，更新延迟取决于其配置。
 
+## 搜索引擎与网页代理
+
+程序在根路径提供 `/robots.txt`、`/sitemap.xml`、`/llms.txt`，从内嵌前端构建产物读取，并按 `PUBLIC_URL` 注入绝对站点地址。Sitemap 仅列首页、用户协议和隐私政策；公开列表数据另由无需登录的 `/api/groups`、`/api/sites` 提供，`llms.txt` 链接到这两个完整 JSON 列表。公开列表由用户提交，未经过本站审核。维护页面和 API 使用 `noindex`，未知路由保持 404；这些标记用于索引控制，不是访问权限控制。
+
+`robots.txt` 允许 Googlebot、OpenAI OAI-SearchBot、Anthropic Claude-SearchBot 和 PerplexityBot 获取搜索索引内容；明确禁止 OpenAI GPTBot、Google-Extended 和 Anthropic ClaudeBot 的模型训练抓取。OpenAI ChatGPT-User 与 Anthropic Claude-User 的用户请求代理允许读取；这类请求代表用户按需访问，部分服务说明 robots 规则可能不适用。其他客户端遵循通用允许规则。若调整 AI 搜索或训练政策，需同步修改 `web/public/robots.txt` 和本段说明。robots.txt 是公开的爬取偏好，不代替认证或访问控制。
+
+部署 CDN/WAF 时，确保三个根路径可匿名返回原始文本/XML/Markdown，不回退到 SPA HTML 或挑战页；构建已有 `/api/`、`/auth/` 的缓存绕过配置，不能缓存个性化或 API 响应。`PUBLIC_URL` 必须使用用户访问站点的规范 HTTPS 根地址。可通过 `curl -i https://域名/robots.txt`、`/sitemap.xml` 和 `/llms.txt` 检查线上状态、响应头及内容。
+
 ## 请求与上传限制
 
 会话验证仅用于账号信息、个人列表、管理 API、写操作和账号绑定回调。公开列表、统计、登录方式列表、静态文件及普通登录流程不读取现有会话；绑定回调在授权状态及流程验证通过后才读取会话。健康检查独立探测数据库可用性。

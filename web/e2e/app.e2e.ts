@@ -1,4 +1,51 @@
 import { test, expect } from "./fixtures";
+
+test("公开索引文件可读取，规范页元信息可索引且管理页不可索引", async ({
+  page,
+}) => {
+  for (const [path, contentType] of [
+    ["/robots.txt", "text/plain"],
+    ["/sitemap.xml", "application/xml"],
+    ["/llms.txt", "text/markdown"],
+  ]) {
+    const response = await page.request.get(path);
+    expect(response.status()).toBe(200);
+    expect(response.headers()["content-type"]).toContain(contentType);
+    expect(await response.text()).not.toContain("<html");
+  }
+
+  await page.route("**/api/me", (route) => route.fulfill({ json: null }));
+  await page.route("**/api/auth/providers", (route) =>
+    route.fulfill({ json: [] }),
+  );
+  await page.route("**/api/groups", (route) => route.fulfill({ json: [] }));
+  await page.route("**/api/sites", (route) => route.fulfill({ json: [] }));
+  await page.goto("/terms");
+  await expect(page).toHaveTitle("用户协议 - NaiList");
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    "content",
+    /用户协议/,
+  );
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+    "content",
+    "index, follow",
+  );
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    /\/terms$/,
+  );
+
+  await page.goto("/admin");
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+    "content",
+    "noindex, nofollow",
+  );
+  await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
+
+  const missing = await page.request.get("/not-a-real-page");
+  expect(missing.status()).toBe(404);
+  expect(await missing.text()).not.toContain('<div id="root"></div>');
+});
 import type { Group } from "../src/types";
 
 test.beforeEach(async ({ page }) => {

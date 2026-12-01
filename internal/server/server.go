@@ -370,6 +370,7 @@ func (s *Server) headers(next http.Handler) http.Handler {
 		w.Header().Set("Content-Security-Policy", s.csp)
 		if strings.HasPrefix(r.URL.Path, "/api") || strings.HasPrefix(r.URL.Path, "/auth") {
 			w.Header().Set("Cache-Control", "no-store")
+			w.Header().Set("X-Robots-Tag", "noindex, nofollow")
 		}
 		next.ServeHTTP(w, r)
 	})
