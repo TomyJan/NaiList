@@ -6,18 +6,23 @@ Base URL: {{PUBLIC_URL}}/
 
 奶群和奶站条目由用户提交，NaiList 不验证其准确性或安全性；访问者应自行甄别信息和外部链接。首页包含奶群列表与奶站列表两个标签。登录用户可维护自己的条目。
 
-## 站点信息
-
-- [robots.txt]({{PUBLIC_URL}}/robots.txt): 公开抓取规则和 sitemap 入口。
-- [sitemap.xml]({{PUBLIC_URL}}/sitemap.xml): 可索引的公开页面清单。
-
 ## 公开页面
 
 - [奶群与奶站列表]({{PUBLIC_URL}}/): 搜索并浏览公开目录。
 - [用户协议]({{PUBLIC_URL}}/terms): 服务和用户提交内容的使用规则。
 - [隐私政策]({{PUBLIC_URL}}/privacy): 账号、浏览器存储、统计和数据处理说明。
 
+## 机器可读入口
+
+- [robots.txt]({{PUBLIC_URL}}/robots.txt): 公开抓取规则和 sitemap 入口。
+- [sitemap.xml]({{PUBLIC_URL}}/sitemap.xml): 可索引的公开页面清单。
+
 ## 公开目录数据
 
 - [奶群 JSON]({{PUBLIC_URL}}/api/groups): 当前公开奶群完整列表。
 - [奶站 JSON]({{PUBLIC_URL}}/api/sites): 当前公开奶站完整列表。
+
+## 内容边界
+
+- 目录条目由用户提交，本站不保证其准确性、安全性或持续可用性。
+- 外部链接和账号功能受对应服务规则约束；公开目录不包含管理接口或私有数据。
