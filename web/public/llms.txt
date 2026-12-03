@@ -6,6 +6,11 @@ Base URL: {{PUBLIC_URL}}/
 
 奶群和奶站条目由用户提交，NaiList 不验证其准确性或安全性；访问者应自行甄别信息和外部链接。首页包含奶群列表与奶站列表两个标签。登录用户可维护自己的条目。
 
+## 站点信息
+
+- [robots.txt]({{PUBLIC_URL}}/robots.txt): 公开抓取规则和 sitemap 入口。
+- [sitemap.xml]({{PUBLIC_URL}}/sitemap.xml): 可索引的公开页面清单。
+
 ## 公开页面
 
 - [奶群与奶站列表]({{PUBLIC_URL}}/): 搜索并浏览公开目录。
