@@ -21,7 +21,7 @@ RUN test -n "$BUILD_VERSION" \
     && echo "$BUILD_COMMIT" | grep -Eq '^([0-9a-fA-F]{40}|[0-9a-fA-F]{64})$' \
     && CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w -X main.buildVersion=$BUILD_VERSION -X main.buildCommit=$BUILD_COMMIT" -o /nailist ./cmd/server
 
-FROM alpine:3.24
+FROM alpine:3.25
 RUN apk add --no-cache ca-certificates tzdata \
     && addgroup -S -g 10001 nailist \
     && adduser -S -D -H -u 10001 -G nailist nailist \
