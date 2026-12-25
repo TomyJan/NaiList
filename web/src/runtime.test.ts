@@ -20,7 +20,7 @@ it("页脚版本链接保留完整提交，版本文本仍使用服务端短版�
   const runtime = await import("./runtime");
   expect(runtime.SITE_VERSION).toBe("0.2.15-1234567");
   expect(runtime.SITE_VERSION_URL).toBe(
-    "https://github.com/TomyJan/NaiList/commit/1234567890abcdef1234567890abcdef12345678",
+    "https://github.com/TomyJans/NaiList/commit/1234567890abcdef1234567890abcdef12345678",
   );
 });
 
@@ -28,7 +28,7 @@ it("开发页面缺少提交信息时保留仓库入口", async () => {
   vi.stubGlobal("document", { querySelector: () => null });
   const runtime = await import("./runtime");
   expect(runtime.SITE_VERSION).toBe(`${APP_VERSION}-dev`);
-  expect(runtime.SITE_VERSION_URL).toBe("https://github.com/TomyJan/NaiList");
+  expect(runtime.SITE_VERSION_URL).toBe("https://github.com/TomyJans/NaiList");
 });
 
 it.each(["1234567", "a".repeat(41), "invalid/revision"])(
@@ -36,6 +36,8 @@ it.each(["1234567", "a".repeat(41), "invalid/revision"])(
   async (commit) => {
     vi.stubGlobal("document", { querySelector: () => ({ content: commit }) });
     const runtime = await import("./runtime");
-    expect(runtime.SITE_VERSION_URL).toBe("https://github.com/TomyJan/NaiList");
+    expect(runtime.SITE_VERSION_URL).toBe(
+      "https://github.com/TomyJans/NaiList",
+    );
   },
 );

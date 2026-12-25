@@ -13,5 +13,5 @@ const commit = document.querySelector<HTMLMetaElement>(
 )?.content;
 export const SITE_VERSION_URL =
   commit && /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/i.test(commit)
-    ? `https://github.com/TomyJan/NaiList/commit/${commit}`
-    : "https://github.com/TomyJan/NaiList";
+    ? `https://github.com/TomyJans/NaiList/commit/${commit}`
+    : "https://github.com/TomyJans/NaiList";

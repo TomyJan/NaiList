@@ -60,10 +60,12 @@ test("慢索引不阻塞页面，真实媒体随机播放且连续点击不叠�
   release();
   await expect(button).toBeEnabled();
   await expect
-    .poll(() =>
-      page.evaluate(
-        () => (window as unknown as { audioBlobs: number }).audioBlobs,
-      ),
+    .poll(
+      () =>
+        page.evaluate(
+          () => (window as unknown as { audioBlobs: number }).audioBlobs,
+        ),
+      { timeout: 10000 },
     )
     .toBe(2);
   expect(

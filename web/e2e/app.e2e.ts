@@ -289,8 +289,8 @@ test("单列、隐藏关键词搜索、移动端和复制", async ({ page, conte
   await expect(versionLink).toHaveAttribute(
     "href",
     buildCommit
-      ? `https://github.com/TomyJan/NaiList/commit/${buildCommit}`
-      : "https://github.com/TomyJan/NaiList",
+      ? `https://github.com/TomyJans/NaiList/commit/${buildCommit}`
+      : "https://github.com/TomyJans/NaiList",
   );
   await expect(footer).toContainText("反馈支持联系 请搜索加入 兰理工 群");
   await expect(page.locator(".page-heading")).toContainText(

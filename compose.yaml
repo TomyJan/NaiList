@@ -1,6 +1,6 @@
 services:
   app:
-    image: ghcr.io/tomyjan/nailist:latest
+    image: ghcr.io/tomyjans/nailist:latest
     restart: unless-stopped
     environment:
       DATABASE_URL: ${DATABASE_URL:?请在 .env 中设置外部 PostgreSQL 连接串}
