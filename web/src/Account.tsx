@@ -16,7 +16,6 @@ function ProviderIcon({ provider }: { provider: LoginProvider }) {
       className="provider-icon"
       src={icon}
       alt=""
-      referrerPolicy="no-referrer"
       onError={(event) => {
         event.currentTarget.hidden = true;
       }}

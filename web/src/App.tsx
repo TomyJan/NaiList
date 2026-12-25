@@ -228,7 +228,6 @@ export default function App() {
                       <img
                         src={user.avatarUrl}
                         alt=""
-                        referrerPolicy="no-referrer"
                         onError={(e) => {
                           e.currentTarget.hidden = true;
                         }}
