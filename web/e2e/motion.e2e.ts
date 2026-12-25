@@ -117,18 +117,22 @@ test("弹窗退出保留遮罩、禁止交互，重开保留草稿与焦点", as
   await page.getByLabel("学校 / 单位").fill("动画草稿");
   const closing = await page
     .getByRole("button", { name: "取消", exact: true })
-    .evaluate((button) => {
-      (button as HTMLButtonElement).click();
-      return new Promise<{ open: boolean; inert: boolean }>((resolve) =>
-        requestAnimationFrame(() => {
+    .evaluate(
+      (button) =>
+        new Promise<{ open: boolean; inert: boolean }>((resolve) => {
           const dialog = document.querySelector("dialog")!;
-          resolve({
-            open: dialog?.open ?? false,
-            inert: dialog?.inert ?? false,
+          const observer = new MutationObserver(() => {
+            if (!dialog.inert) return;
+            observer.disconnect();
+            resolve({ open: dialog.open, inert: dialog.inert });
           });
+          observer.observe(dialog, {
+            attributes: true,
+            attributeFilter: ["inert"],
+          });
+          (button as HTMLButtonElement).click();
         }),
-      );
-    });
+    );
   expect(closing).toEqual({ open: true, inert: true });
   await expect(page.locator("dialog")).toHaveCount(0);
   await expect(add).toBeFocused();

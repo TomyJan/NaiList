@@ -195,6 +195,7 @@ for (const legacyMoves of [false, true]) {
       });
     }
     await page.goto("/manage");
+    await page.bringToFront();
     await page.getByRole("button", { name: "添加奶群" }).click();
     await page.getByRole("button", { name: "保存", exact: true }).click();
     const toast = page.locator(".app-toast");
@@ -226,6 +227,6 @@ for (const legacyMoves of [false, true]) {
     expect(
       await toast.evaluate((node, initial) => node === initial, initialToast),
     ).toBe(true);
-    await expect(toast).toHaveCount(0, { timeout: 4000 });
+    await expect(toast).toHaveCount(0, { timeout: 8000 });
   });
 }

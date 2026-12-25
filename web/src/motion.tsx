@@ -28,6 +28,7 @@ export function Presence({
 }) {
   const [retained, setRetained] = useState(visible);
   const content = useRef(children);
+  const presenceRef = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     if (visible) content.current = children;
   }, [visible, children]);
@@ -36,16 +37,56 @@ export function Presence({
       setRetained(true);
       return;
     }
-    const timer = setTimeout(
-      () => setRetained(false),
-      reducedMotion() ? 0 : 160,
-    );
-    return () => clearTimeout(timer);
+    let active = true;
+    let fallback: ReturnType<typeof setTimeout> | undefined;
+    const finish = () => {
+      if (active) setRetained(false);
+    };
+    if (reducedMotion()) {
+      fallback = setTimeout(finish, 0);
+    } else {
+      // Follow the actual exit animation so delayed frames do not remove the
+      // dialog before its first visible exit frame. Limit this to UI shells:
+      // portals such as Toastify live inside dialogs but have their own timers.
+      const animated = presenceRef.current?.querySelectorAll<HTMLElement>(
+        ".modal[open], .account-menu, .cookie-notice",
+      );
+      const animations = Array.from(animated ?? []).flatMap((element) =>
+        element
+          .getAnimations()
+          .filter(
+            (animation) =>
+              animation instanceof CSSAnimation &&
+              animation.animationName.endsWith("-exit") &&
+              animation.playState !== "finished" &&
+              Number.isFinite(animation.effect?.getComputedTiming().endTime),
+          ),
+      );
+      if (animations.length) {
+        fallback = setTimeout(finish, 1000);
+        void Promise.allSettled(
+          animations.map((animation) => animation.finished),
+        ).then(finish);
+      } else {
+        // If styles have not produced an Animation object yet, leave enough
+        // time for a busy page to paint the CSS exit before cleanup.
+        fallback = setTimeout(finish, 300);
+      }
+    }
+    return () => {
+      active = false;
+      if (fallback !== undefined) clearTimeout(fallback);
+    };
   }, [visible]);
   if (!visible && !retained) return null;
   return (
     <Exiting.Provider value={!visible}>
-      <div className="motion-presence" data-exiting={!visible} inert={!visible}>
+      <div
+        className="motion-presence"
+        data-exiting={!visible}
+        inert={!visible}
+        ref={presenceRef}
+      >
         {visible ? children : content.current}
       </div>
     </Exiting.Provider>
