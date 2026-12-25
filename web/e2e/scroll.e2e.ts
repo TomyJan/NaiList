@@ -171,12 +171,20 @@ test("PageUp 中断回顶后继续上滑可重新显示按钮", async ({ page })
   await expect(button).toBeVisible();
   // A second gesture must start after the first native PageUp has settled.
   await expect
-    .poll(() =>
-      page.evaluate(async () => {
-        const y = window.scrollY;
-        await new Promise((resolve) => setTimeout(resolve, 150));
-        return window.scrollY === y;
-      }),
+    .poll(
+      () =>
+        page.evaluate(async () => {
+          let previous = window.scrollY;
+          let stableSamples = 0;
+          while (stableSamples < 4) {
+            await new Promise((resolve) => setTimeout(resolve, 100));
+            const current = window.scrollY;
+            stableSamples = current === previous ? stableSamples + 1 : 0;
+            previous = current;
+          }
+          return true;
+        }),
+      { timeout: 5000 },
     )
     .toBe(true);
   const interruptedY = await page.evaluate(() => window.scrollY);
