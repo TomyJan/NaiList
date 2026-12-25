@@ -17,5 +17,5 @@ export default defineConfig({
     { name: "light", use: { colorScheme: "light" } },
     { name: "dark", use: { colorScheme: "dark" } },
   ],
-  workers: process.env.CI ? 2 : 1,
+  workers: process.env.CI ? 4 : 1,
 });

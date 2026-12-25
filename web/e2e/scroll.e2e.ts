@@ -29,7 +29,8 @@ async function setup(page: Page) {
   await expect(
     page.getByRole("button", { name: "登录", exact: true }),
   ).toBeVisible();
-  // 列表和登录按钮渲染后仍会加载字体；换字会触发重排及滚动锚定。
+  await expect(page.locator(".cookie-notice")).toBeVisible();
+  // 列表和登录按钮渲染后仍会加载字体；换字会触发重排及滚动锚定.
   await page.evaluate(async () => {
     await document.fonts.ready;
     await new Promise<void>((resolve) =>
